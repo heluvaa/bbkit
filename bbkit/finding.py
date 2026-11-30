@@ -27,6 +27,19 @@ SENSITIVE_MARKERS: list[tuple[str, str]] = [
     (r"\b(?:session|sess|sid|auth)[_-]?id[\"'\s:=]+[A-Za-z0-9%._-]{16,}", "session identifier"),
     (r"\bAIza[0-9A-Za-z_-]{35}\b", "Google API key"),
     (r"\b\d{16}\b", "16-digit identifier"),
+
+    # Business records. A listing or response that returns these is a real data
+    # leak even when no credential appears - invoices, customer records and
+    # tenant identifiers are exactly what pays in an IDOR/bucket report.
+    (r"<ListBucketResult|<Contents>|<Key>[^<]+\.(?:pdf|zip|csv|xlsx?|docx?)</Key>",
+     "object listing with downloadable files"),
+    (r"invoice|receipt|statement|payroll|payslip",
+     "financial document reference"),
+    (r"[\"'](?:tax_?id|npwp|ktp|nik|ssn|customer_?id|account_?number|iban|swift)[\"']\s*:",
+     "customer identity field"),
+    (r"[\"'](?:phone|mobile|msisdn|address|dob|date_of_birth)[\"']\s*:\s*[\"'\d+]",
+     "customer contact/identity field"),
+    (r"\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b", "IBAN-like account number"),
 ]
 
 # Things that are NOT leaks no matter how dramatic they look. If the evidence is

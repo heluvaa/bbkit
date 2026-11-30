@@ -109,6 +109,29 @@ def test_gate2_detects_private_key():
     assert r.passed and "private key" in r.reason
 
 
+def test_gate2_detects_open_s3_bucket_listing():
+    """An open bucket listing invoice PDFs is a data leak, not an info finding."""
+    f = good_finding(
+        title="Open S3 bucket lists customer invoices",
+        response_body='<ListBucketResult><Contents><Key>invoice-2026-001.pdf</Key>'
+                      '</Contents></ListBucketResult>',
+        leaks="customer invoice filenames",
+        impact="Attacker can download every customer invoice",
+    )
+    r = evaluate(f, [Gate.SENSITIVE]).result_for(Gate.SENSITIVE)
+    assert r.passed
+    assert "object listing" in r.reason or "financial document" in r.reason
+
+
+def test_gate2_detects_customer_identity_fields():
+    f = good_finding(
+        response_body='{"customer_id":991,"phone":"+628123456789","address":"Jl. Merdeka 1"}',
+        leaks="customer identity fields",
+    )
+    r = evaluate(f, [Gate.SENSITIVE]).result_for(Gate.SENSITIVE)
+    assert r.passed
+
+
 def test_gate2_rejects_robots_txt():
     f = good_finding(response_body="User-agent: *\nDisallow: /admin",
                      leaks="/robots.txt exposes hidden paths")
