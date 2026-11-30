@@ -1,5 +1,11 @@
 # BBKit
 
+[![CI](https://img.shields.io/github/actions/workflow/status/heluvaa/bbkit/ci.yml?branch=main&label=CI&logo=github)](https://github.com/heluvaa/bbkit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/heluvaa/bbkit?color=orange&logo=github)](https://github.com/heluvaa/bbkit/releases)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-44-brightgreen)](tests/test_bbkit.py)
+
 **A bug bounty findings tracker that refuses to let you file a bad report.**
 
 Most bounty tooling helps you *find* things. BBKit solves the other half: it stops
