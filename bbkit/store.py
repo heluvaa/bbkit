@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .finding import Finding, Severity, evaluate, suggest_severity, verdict
@@ -43,7 +43,7 @@ CREATE INDEX IF NOT EXISTS idx_findings_program ON findings(program);
 
 
 def _now() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 class Store:

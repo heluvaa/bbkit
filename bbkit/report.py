@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from .finding import Finding, evaluate, suggest_severity, verdict
 from .gates import Evaluation
@@ -104,7 +104,7 @@ def build_report(f: Finding) -> str:
         asset=f.asset,
         vuln_class=f.vuln_class or "n/a",
         severity=severity.value.upper(),
-        date=datetime.now(UTC).strftime("%Y-%m-%d"),
+        date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         impact=f.impact.strip(),
         request=f.request.strip(),
         status_code=f.status_code,

@@ -344,6 +344,40 @@ def test_migration_adds_missing_columns(tmp_path):
         assert store.get(fid).request
 
 
+# --- compatibility ----------------------------------------------------------
+# CI runs 3.10 as well; the local box is 3.11, so 3.11-only stdlib symbols slip
+# through local runs. This guard catches them without needing a 3.10 interpreter.
+THREE_ELEVEN_ONLY = {
+    # symbol -> (module, first version)
+    "UTC": ("datetime", "3.11"),
+    "Self": ("typing", "3.11"),
+    "ExceptionGroup": ("builtins", "3.11"),
+    "StrEnum": ("enum", "3.11"),
+    "TaskGroup": ("asyncio", "3.11"),
+    "tomllib": ("stdlib", "3.11"),
+}
+
+
+def test_no_python311_only_symbols():
+    import ast
+
+    root = Path(__file__).resolve().parents[1] / "bbkit"
+    offenders = []
+    for py in root.rglob("*.py"):
+        tree = ast.parse(py.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                for alias in node.names:
+                    if alias.name in THREE_ELEVEN_ONLY:
+                        offenders.append(f"{py.name}: from {node.module} import {alias.name}")
+            elif isinstance(node, ast.Attribute):
+                if node.attr == "UTC":
+                    offenders.append(f"{py.name}: datetime.UTC")
+    assert not offenders, (
+        "Python 3.11-only symbols break the 3.10 CI job:\n" + "\n".join(offenders)
+    )
+
+
 def test_store_persists_across_connections(tmp_path):
     db = tmp_path / "t.db"
     with Store(db) as store:
